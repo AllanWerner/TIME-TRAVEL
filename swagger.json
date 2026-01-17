@@ -1,0 +1,428 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "TimeTravel Museum API",
+    "version": "1.0.0",
+    "description": "API de gestion du TimeTravel Museum - Voyages temporels en réalité virtuelle",
+    "contact": {
+      "name": "TimeTravel Museum",
+      "email": "contact@timetravelmuseum.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api/v1",
+      "description": "Serveur de développement"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Timelines",
+      "description": "Gestion des frises chronologiques"
+    },
+    {
+      "name": "Characters",
+      "description": "Gestion des personnages historiques"
+    },
+    {
+      "name": "Artefacts",
+      "description": "Gestion des artefacts historiques"
+    },
+    {
+      "name": "Voyages",
+      "description": "Système de réservation de voyages VR"
+    },
+    {
+      "name": "Stats",
+      "description": "Statistiques et agrégations"
+    }
+  ],
+  "paths": {
+    "/timelines": {
+      "get": {
+        "tags": ["Timelines"],
+        "summary": "Lister toutes les timelines actives",
+        "responses": {
+          "200": {
+            "description": "Liste des timelines",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Timeline"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Timelines"],
+        "summary": "Créer une nouvelle timeline",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimelineInput"
+              },
+              "example": {
+                "name": "Révolution Française",
+                "startYear": 1789,
+                "endYear": 1799,
+                "era": "Moderne"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Timeline créée"
+          }
+        }
+      }
+    },
+    "/characters": {
+      "get": {
+        "tags": ["Characters"],
+        "summary": "Lister tous les personnages",
+        "parameters": [
+          {
+            "name": "timeline",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["souverain", "scientifique", "artiste", "explorateur", "révolutionnaire"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste des personnages"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Characters"],
+        "summary": "Créer un personnage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CharacterInput"
+              },
+              "example": {
+                "name": "Leonardo da Vinci",
+                "birthYear": 1452,
+                "deathYear": 1519,
+                "timeline": "64f7b3a2c1234567890abcde",
+                "role": "artiste",
+                "importanceScore": 100
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Personnage créé"
+          }
+        }
+      }
+    },
+    "/voyages/reserver": {
+      "post": {
+        "tags": ["Voyages"],
+        "summary": "Réserver un voyage temporel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "example": "64f7b3a2c1234567890abcde"
+                  },
+                  "timelineId": {
+                    "type": "string",
+                    "example": "64f7b3a2c1234567890abcde"
+                  },
+                  "characterId": {
+                    "type": "string",
+                    "example": "64f7b3a2c1234567890abcde"
+                  },
+                  "dateVoyage": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2025-02-15T10:00:00Z"
+                  }
+                },
+                "required": ["userId", "timelineId", "characterId", "dateVoyage"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Voyage réservé avec succès",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Voyage réservé avec succès",
+                  "voyage": {
+                    "_id": "64f7b3a2c1234567890abcde",
+                    "status": "programmé",
+                    "dateVoyage": "2025-02-15T10:00:00Z"
+                  },
+                  "voyagesRestants": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Erreur de validation"
+          }
+        }
+      }
+    },
+    "/stats/densite-temporelle": {
+      "get": {
+        "tags": ["Stats"],
+        "summary": "Densité temporelle par siècle",
+        "responses": {
+          "200": {
+            "description": "Statistiques de densité",
+            "content": {
+              "application/json": {
+                "example": {
+                  "densiteParSiecle": {
+                    "personnages": [
+                      {
+                        "century": 15,
+                        "personnages": 5,
+                        "importanceMoyenne": 87.5
+                      }
+                    ],
+                    "artefacts": [
+                      {
+                        "century": 16,
+                        "artefacts": 3,
+                        "valeurMoyenne": 920.5
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats/top-personnages": {
+      "get": {
+        "tags": ["Stats"],
+        "summary": "Top 10 des personnages par importance",
+        "responses": {
+          "200": {
+            "description": "Top personnages"
+          }
+        }
+      }
+    },
+    "/stats/voyages-populaires": {
+      "get": {
+        "tags": ["Stats"],
+        "summary": "Timelines les plus réservées",
+        "responses": {
+          "200": {
+            "description": "Statistiques des voyages"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Timeline": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startYear": {
+            "type": "number"
+          },
+          "endYear": {
+            "type": "number"
+          },
+          "era": {
+            "type": "string",
+            "enum": ["Antiquité", "Moyen-Âge", "Renaissance", "Moderne", "Contemporain"]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "duration": {
+            "type": "number"
+          }
+        }
+      },
+      "TimelineInput": {
+        "type": "object",
+        "required": ["name", "startYear", "endYear", "era"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "startYear": {
+            "type": "number",
+            "minimum": -3000,
+            "maximum": 2024
+          },
+          "endYear": {
+            "type": "number"
+          },
+          "era": {
+            "type": "string",
+            "enum": ["Antiquité", "Moyen-Âge", "Renaissance", "Moderne", "Contemporain"]
+          }
+        }
+      },
+      "Character": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "birthYear": {
+            "type": "number"
+          },
+          "deathYear": {
+            "type": "number"
+          },
+          "timeline": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["souverain", "scientifique", "artiste", "explorateur", "révolutionnaire"]
+          },
+          "importanceScore": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "age": {
+            "type": "number"
+          }
+        }
+      },
+      "CharacterInput": {
+        "type": "object",
+        "required": ["name", "birthYear", "timeline", "role", "importanceScore"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "birthYear": {
+            "type": "number"
+          },
+          "deathYear": {
+            "type": "number"
+          },
+          "timeline": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["souverain", "scientifique", "artiste", "explorateur", "révolutionnaire"]
+          },
+          "importanceScore": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "Artefact": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "discoveryYear": {
+            "type": "number"
+          },
+          "century": {
+            "type": "number"
+          },
+          "material": {
+            "type": "string",
+            "enum": ["pierre", "métal", "textile", "papier", "numérique"]
+          },
+          "character": {
+            "type": "string"
+          },
+          "timeline": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        }
+      },
+      "Voyage": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          },
+          "timeline": {
+            "type": "string"
+          },
+          "character": {
+            "type": "string"
+          },
+          "dateVoyage": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["programmé", "terminé", "annulé"]
+          },
+          "rating": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          }
+        }
+      }
+    }
+  }
+}
